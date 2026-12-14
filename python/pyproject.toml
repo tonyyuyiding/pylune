@@ -1,6 +1,7 @@
 [build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
+requires = []
+build-backend = "pylune_cli._self_backend"
+backend-path = ["."]
 
 [project]
 name = "pylune"
@@ -27,13 +28,6 @@ classifiers = [
 
 [project.scripts]
 pylune = "pylune_cli.cli:main"
-
-[tool.setuptools.packages.find]
-where = ["."]
-include = ["pylune_cli*"]
-
-[tool.setuptools.package-data]
-pylune_cli = ["py.typed"]
 
 [tool.ruff]
 target-version = "py311"
