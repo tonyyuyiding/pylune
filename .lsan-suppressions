@@ -1,0 +1,8 @@
+# macOS system runtime initializers (known Apple dyld / libobjc one-time allocations)
+leak:_libSystem_initializer
+leak:_objc_init
+leak:libdispatch
+
+# Embedded CPython interpreter globals created during Py_InitializeEx in standalone tests
+# (Never suppress pylune_* symbols; all pylune allocations must remain 100% leak-checked)
+leak:libpython

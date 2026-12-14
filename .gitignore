@@ -1,0 +1,35 @@
+# MoonBit build & dependency caches
+_build/
+target/
+.mooncakes/
+.repos/
+_pylune_bridge/
+
+# Python build, cache, and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyd
+*.dylib
+*.dll
+*.a
+*.o
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.trace
+profile.json
