@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  moonbit-core:
+    name: MoonBit Core & ASan (ubuntu-latest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install MoonBit toolchain
+        shell: bash
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: Check MoonBit formatting
+        run: moon fmt --check
+
+      - name: Check MoonBit core with --deny-warn
+        run: moon check --target native --deny-warn
+
+      - name: Verify generated .mbti is up to date
+        run: |
+          moon info --target native
+          git diff --exit-code src/pkg.generated.mbti
+
+      - name: Run MoonBit native tests
+        run: moon test --target native -v
+
+      - name: Run AddressSanitizer + LeakSanitizer checks
+        run: python3 scripts/run-asan.py --repo-root . --pkg src/moon.pkg
+
+  python-e2e:
+    name: Python E2E (${{ matrix.os }}, py${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install MoonBit toolchain (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: Install MoonBit toolchain (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Set-ExecutionPolicy RemoteSigned -Scope CurrentUser -Force
+          irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
+          Add-Content -Path $env:GITHUB_PATH -Value "$env:USERPROFILE\.moon\bin"
+
+      - name: Install local pylune and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --no-build-isolation -e ./python
+          python -m pip install pytest ruff
+
+      - name: Lint and format check Python sources
+        run: |
+          ruff check --config python/pyproject.toml python examples tests
+          ruff format --check python examples tests
+
+      - name: Run pytest suite
+        run: pytest tests -v

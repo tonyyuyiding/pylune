@@ -12,10 +12,5 @@ options(
     "pylune_classes.c",
     "pylune_dlpack.c",
   ],
-  link: {
-    "native": {
-      "cc-flags": "-fPIC",
-      "stub-cc-flags": "-fPIC",
-    },
-  },
+  link: { "native": { "cc-flags": "-fPIC", "stub-cc-flags": "-fPIC" } },
 )
