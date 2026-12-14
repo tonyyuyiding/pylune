@@ -1,0 +1,54 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "tonyyuyiding/hello_math"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn fib(Int32) -> Int64 raise MathError
+
+pub fn format_greeting(name~ : String, prefix? : String) -> String
+
+pub fn gcd(Int64, Int64) -> Int64
+
+pub fn safe_divide(Double, Double) -> Double raise MathError
+
+pub fn shape_area(Shape) -> Double
+
+pub fn summary_stats(Array[Double]) -> (Double, Double, Double)?
+
+pub fn word_frequencies(Array[String]) -> Map[String, Int32]
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror MathError {
+  DivisionByZero(String)
+  NegativeInput(Int32)
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Shape {
+  Origin
+  Circle(Double)
+  Rectangle(width~ : Double, height~ : Double)
+}
+
+#derive(Compare, Eq, @debug.Debug)
+pub struct Vec2 {
+  x : Double
+  y : Double
+}
+pub fn Vec2::add(Self, Self) -> Self
+pub fn Vec2::dot(Self, Self) -> Double
+pub fn Vec2::new(Double, Double) -> Self
+pub fn Vec2::norm_sq(Self) -> Double
+pub fn Vec2::scale(Self, Double) -> Self
+pub fn Vec2::splat(Double) -> Self
+pub fn Vec2::x(Self) -> Double
+pub fn Vec2::y(Self) -> Double
+
+// Type aliases
+
+// Traits

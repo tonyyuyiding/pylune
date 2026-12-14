@@ -1,0 +1,29 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "tonyyuyiding/numpy_dlpack"
+
+import {
+  "tonyyuyiding/pylune",
+}
+
+// Values
+pub fn arange_dlpack_f64(Int32, start~ : Double, step~ : Double) -> @pylune.PyObject raise @pylune.PyError
+
+pub fn axpy_inplace(@pylune.DLTensor, Double, @pylune.DLTensor) -> Unit raise @pylune.PyError
+
+pub fn dot_f64(@pylune.DLTensor, @pylune.DLTensor) -> Double raise @pylune.PyError
+
+pub fn parallel_sum_squares(Int64) -> Int64
+
+pub fn scale_bias_inplace(@pylune.DLTensor, Double, Double) -> Unit raise @pylune.PyError
+
+pub fn tensor_data_addr(@pylune.DLTensor) -> UInt64
+
+pub fn tensor_shape(@pylune.DLTensor) -> Array[Int64]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,13 @@
+[build-system]
+requires = ["pylune>=0.1.0"]
+build-backend = "pylune_cli.pep517"
+
+[project]
+name = "hello-math"
+version = "0.1.0"
+description = "Track B zero-boilerplate MoonBit math and geometry extension"
+requires-python = ">=3.10"
+
+[tool.pylune]
+module-name = "hello_math"
+mode = "auto"

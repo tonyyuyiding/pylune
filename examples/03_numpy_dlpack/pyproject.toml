@@ -1,0 +1,13 @@
+[build-system]
+requires = ["pylune>=0.1.0"]
+build-backend = "pylune_cli.pep517"
+
+[project]
+name = "numpy-dlpack"
+version = "0.1.0"
+description = "Zero-copy DLPack tensor kernels and GIL-released parallel compute in MoonBit"
+requires-python = ">=3.10"
+
+[tool.pylune]
+module-name = "numpy_dlpack"
+mode = "auto"

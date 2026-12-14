@@ -1,0 +1,47 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "tonyyuyiding/stateful_class"
+
+import {
+  "moonbitlang/core/debug",
+  "tonyyuyiding/pylune",
+}
+
+// Values
+pub fn eval_expr(Expr, Map[String, Double]) -> Double raise @pylune.PyError
+
+pub fn map_with_python_cb(Array[Double], @pylune.PyObject) -> Array[Double] raise @pylune.PyError
+
+pub fn pylune_register(@pylune.Module) -> Unit raise @pylune.PyError
+
+pub fn python_json_dumps(Map[String, Int32]) -> String raise @pylune.PyError
+
+pub fn simplify_expr(Expr) -> Expr
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Expr {
+  Num(Double)
+  Var(String)
+  Neg(Expr)
+  Add(lhs~ : Expr, rhs~ : Expr)
+  Mul(lhs~ : Expr, rhs~ : Expr)
+}
+
+pub struct RingBuffer {
+  // private fields
+}
+pub fn RingBuffer::at(Self, Int32) -> Double raise @pylune.PyError
+pub fn RingBuffer::capacity(Self) -> Int32
+pub fn RingBuffer::clear(Self) -> Unit
+pub fn RingBuffer::length(Self) -> Int32
+pub fn RingBuffer::mean(Self) -> Double
+pub fn RingBuffer::new(Int32) -> Self raise @pylune.PyError
+pub fn RingBuffer::pop(Self) -> Double?
+pub fn RingBuffer::push(Self, Double) -> Unit
+pub fn RingBuffer::to_array(Self) -> Array[Double]
+
+// Type aliases
+
+// Traits

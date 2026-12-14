@@ -1,0 +1,12 @@
+_build/
+target/
+_pylune_bridge/
+__pycache__/
+*.py[cod]
+*.so
+*.pyd
+*.egg-info/
+dist/
+build/
+.venv/
+hello_math/

@@ -1,0 +1,13 @@
+[build-system]
+requires = ["pylune>=0.1.0"]
+build-backend = "pylune_cli.pep517"
+
+[project]
+name = "stateful-class"
+version = "0.1.0"
+description = "Track A stateful MoonBit class, recursive Expr ADT, and reverse Python interop"
+requires-python = ">=3.10"
+
+[tool.pylune]
+module-name = "stateful_class"
+mode = "manual"
