@@ -1,5 +1,8 @@
 # pylune
 
+> [!WARNING]
+> **Experimental Project**: `pylune` is currently an experimental, early-stage project. Public APIs, `.mbti` codegen behavior, and ABI internals may change between releases without backwards-compatibility guarantees. It is not yet recommended for production workloads.
+
 **Ergonomic, zero-copy CPython Stable ABI (`abi3`) native extension framework and PEP 517 wheel builder for MoonBit.**
 
 `pylune` lets you write Python native extension modules in MoonBit (`--target native`) and install or distribute them as standard `cp310-abi3` wheels — with **zero compile-time `<Python.h>` / `libpython` dependency**, **automatic PEP 604 `.pyi` type stubs**, **strict single-symbol isolation**, and **bidirectional zero-copy DLPack** tensor interop.
