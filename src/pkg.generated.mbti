@@ -1,0 +1,223 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "tonyyuyiding/pylune"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn[R] allow_threads(() -> R) -> R
+
+pub fn export_dlpack_bytes(Bytes) -> PyObject raise PyError
+
+pub fn export_dlpack_f64(FixedArray[Double], shape? : Array[Int64]) -> PyObject raise PyError
+
+pub fn export_dlpack_i64(FixedArray[Int64], shape? : Array[Int64]) -> PyObject raise PyError
+
+pub fn raise_custom_exception(PyObject, String) -> RawPyObj
+
+pub fn raise_error_to_cpython(Error) -> RawPyObj
+
+pub fn run_module_init(RawPyObj, (Module) -> Unit raise?) -> Int32
+
+pub fn[T : IntoPy] to_py(T) -> PyObject raise PyError
+
+pub fn[R] with_gil((PyToken) -> R raise?) -> R raise?
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror PyError {
+  RuntimeError(String)
+  TypeError(String)
+  ValueError(String)
+  KeyError(String)
+  IndexError(String)
+  OverflowError(String)
+  ZeroDivisionError(String)
+  AttributeError(String)
+  NotImplementedError(String)
+  MemoryError(String)
+  StopIteration(String)
+  PythonException(type_name~ : String, message~ : String)
+}
+pub impl Show for PyError
+
+// Types and methods
+pub struct AdtBuilder[E] {
+  // private fields
+}
+pub fn[E] AdtBuilder::codec(Self[E]) -> AdtCodec[E]
+pub fn[E] AdtBuilder::projector(Self[E], (AdtDef[E], E) -> PyObject raise PyError) -> Self[E]
+pub fn[E] AdtBuilder::register(Self[E]) -> AdtDef[E] raise PyError
+pub fn[E] AdtBuilder::variant0(Self[E], String, () -> E raise?) -> Self[E]
+pub fn[E, A : FromPy + IntoPy] AdtBuilder::variant1(Self[E], String, field0? : String, (A) -> E raise?) -> Self[E]
+pub fn[E, A : FromPy + IntoPy, B : FromPy + IntoPy] AdtBuilder::variant2(Self[E], String, field0? : String, field1? : String, (A, B) -> E raise?) -> Self[E]
+
+pub struct AdtCodec[E] {
+  // private fields
+}
+pub fn[E] AdtCodec::unwrap(Self[E], PyObject) -> E raise PyError
+
+pub struct AdtDef[E] {
+  // private fields
+}
+pub fn[E] AdtDef::base_type(Self[E]) -> PyObject
+pub fn[E] AdtDef::make_variant(Self[E], Int32, E, ArrayView[PyObject]) -> PyObject raise PyError
+pub fn[E] AdtDef::set_projector(Self[E], (Self[E], E) -> PyObject raise PyError) -> Unit
+pub fn[E] AdtDef::unwrap(Self[E], PyObject) -> E raise PyError
+pub fn[E] AdtDef::wrap(Self[E], E) -> PyObject raise PyError
+
+pub struct ClassBuilder[T] {
+  // private fields
+}
+pub fn[T] ClassBuilder::ctor0(Self[T], () -> T raise?) -> Self[T]
+pub fn[T, A : FromPy] ClassBuilder::ctor1(Self[T], (A) -> T raise?) -> Self[T]
+pub fn[T, A : FromPy, B : FromPy] ClassBuilder::ctor2(Self[T], (A, B) -> T raise?) -> Self[T]
+pub fn[T] ClassBuilder::eq(Self[T], (T, T) -> Bool raise?) -> Self[T]
+pub fn[T, K : FromPy, V : IntoPy] ClassBuilder::getitem(Self[T], (T, K) -> V raise?) -> Self[T]
+pub fn[T] ClassBuilder::hash(Self[T], (T) -> Int64 raise?) -> Self[T]
+pub fn[T] ClassBuilder::len(Self[T], (T) -> Int32 raise?) -> Self[T]
+pub fn[T] ClassBuilder::lt(Self[T], (T, T) -> Bool raise?) -> Self[T]
+pub fn[T, R : IntoPy] ClassBuilder::method0(Self[T], String, doc? : String, (T) -> R raise?) -> Self[T]
+pub fn[T, A : FromPy, R : IntoPy] ClassBuilder::method1(Self[T], String, doc? : String, (T, A) -> R raise?) -> Self[T]
+pub fn[T, A : FromPy, B : FromPy, R : IntoPy] ClassBuilder::method2(Self[T], String, doc? : String, (T, A, B) -> R raise?) -> Self[T]
+pub fn[T] ClassBuilder::register(Self[T]) -> ClassDef[T] raise PyError
+pub fn[T] ClassBuilder::repr(Self[T], (T) -> String raise?) -> Self[T]
+pub fn[T, A : FromPy] ClassBuilder::static_factory1(Self[T], String, doc? : String, (A) -> T raise?) -> Self[T]
+pub fn[T] ClassBuilder::str(Self[T], (T) -> String raise?) -> Self[T]
+
+pub struct ClassDef[T] {
+  // private fields
+}
+pub fn[T] ClassDef::py_type(Self[T]) -> PyObject
+pub fn[T] ClassDef::unwrap(Self[T], PyObject) -> T raise PyError
+pub fn[T] ClassDef::wrap(Self[T], T) -> PyObject raise PyError
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DLDTypeCode {
+  Int
+  UInt
+  Float
+  OpaqueHandle
+  Bfloat
+  Complex
+  Bool
+}
+
+pub type DLTensor
+pub fn DLTensor::check_f64_contiguous(Self) -> Unit raise PyError
+pub fn DLTensor::check_i64_contiguous(Self) -> Unit raise PyError
+pub fn DLTensor::close(Self) -> Unit
+pub fn DLTensor::data_addr(Self) -> UInt64
+pub fn DLTensor::dtype_bits(Self) -> Int32
+pub fn DLTensor::dtype_code(Self) -> DLDTypeCode raise PyError
+pub fn DLTensor::f64_axpy_inplace(Self, Double, Self) -> Unit raise PyError
+pub fn DLTensor::f64_dot(Self, Self) -> Double raise PyError
+pub fn DLTensor::f64_get(Self, Int64) -> Double raise PyError
+pub fn DLTensor::f64_scale_add_inplace(Self, Double, Double) -> Unit raise PyError
+pub fn DLTensor::f64_set(Self, Int64, Double) -> Unit raise PyError
+pub fn DLTensor::f64_sum(Self) -> Double raise PyError
+pub fn DLTensor::i64_get(Self, Int64) -> Int64 raise PyError
+pub fn DLTensor::i64_set(Self, Int64, Int64) -> Unit raise PyError
+pub fn DLTensor::is_closed(Self) -> Bool
+pub fn DLTensor::is_contiguous(Self) -> Bool
+pub fn DLTensor::ndim(Self) -> Int32
+pub fn DLTensor::numel(Self) -> Int64
+pub fn DLTensor::shape(Self) -> Array[Int64]
+pub fn DLTensor::shape_at(Self, Int32) -> Int64 raise PyError
+pub impl FromPy for DLTensor
+
+pub struct Module {
+  // private fields
+}
+pub fn[T : IntoPy] Module::add(Self, String, T) -> Unit raise PyError
+pub fn Module::as_py_object(Self) -> PyObject
+pub fn[E] Module::def_adt(Self, String, doc? : String) -> AdtBuilder[E]
+pub fn[T] Module::def_class(Self, String, doc? : String) -> ClassBuilder[T]
+pub fn Module::def_exception(Self, String, base? : PyObject) -> PyObject raise PyError
+pub fn[R : IntoPy] Module::def_fn0(Self, String, doc? : String, () -> R raise?) -> Unit raise PyError
+pub fn[A : FromPy, R : IntoPy] Module::def_fn1(Self, String, doc? : String, (A) -> R raise?) -> Unit raise PyError
+pub fn[A : FromPy, B : FromPy, R : IntoPy] Module::def_fn2(Self, String, doc? : String, (A, B) -> R raise?) -> Unit raise PyError
+pub fn[A : FromPy, B : FromPy, C : FromPy, R : IntoPy] Module::def_fn3(Self, String, doc? : String, (A, B, C) -> R raise?) -> Unit raise PyError
+pub fn[A : FromPy, B : FromPy, C : FromPy, D : FromPy, R : IntoPy] Module::def_fn4(Self, String, doc? : String, (A, B, C, D) -> R raise?) -> Unit raise PyError
+pub fn[R : IntoPy] Module::def_varargs(Self, String, doc? : String, (Array[PyObject]) -> R raise?) -> Unit raise PyError
+pub fn Module::from_raw_borrowed(RawPyObj) -> Self raise PyError
+pub fn Module::new_standalone(String) -> Self raise PyError
+
+pub type PyObject
+pub fn PyObject::builtins() -> Self raise PyError
+pub fn PyObject::call0(Self) -> Self raise PyError
+pub fn PyObject::call_args(Self, ArrayView[Self]) -> Self raise PyError
+pub fn PyObject::call_method0(Self, String) -> Self raise PyError
+pub fn PyObject::call_method_args(Self, String, ArrayView[Self]) -> Self raise PyError
+pub fn PyObject::call_with_kwargs(Self, ArrayView[Self], Map[String, Self]) -> Self raise PyError
+pub fn[T : FromPy] PyObject::extract(Self) -> T raise PyError
+pub fn PyObject::from_borrowed_raw(RawPyObj) -> Self raise PyError
+pub fn PyObject::getattr(Self, String) -> Self raise PyError
+pub fn PyObject::getitem(Self, Self) -> Self raise PyError
+pub fn PyObject::hasattr(Self, String) -> Bool
+pub fn PyObject::import_module(String) -> Self raise PyError
+pub fn PyObject::into_new_raw_ref(Self) -> RawPyObj
+pub fn PyObject::is_callable(Self) -> Bool
+pub fn PyObject::is_none(Self) -> Bool
+pub fn PyObject::is_truthy(Self) -> Bool raise PyError
+pub fn PyObject::len(Self) -> Int32 raise PyError
+pub fn PyObject::none() -> Self raise PyError
+pub fn PyObject::py_eq(Self, Self) -> Bool raise PyError
+pub fn PyObject::setattr(Self, String, Self) -> Unit raise PyError
+pub fn PyObject::setitem(Self, Self, Self) -> Unit raise PyError
+pub fn PyObject::to_py_repr(Self) -> String raise PyError
+pub fn PyObject::to_py_str(Self) -> String raise PyError
+pub fn PyObject::type_name(Self) -> String
+pub impl FromPy for PyObject
+pub impl IntoPy for PyObject
+
+pub struct PyToken {
+  // private fields
+}
+pub fn PyToken::builtins(Self) -> PyObject raise PyError
+pub fn PyToken::import_module(Self, String) -> PyObject raise PyError
+
+#external
+pub type RawPyObj
+
+// Type aliases
+
+// Traits
+pub(open) trait FromPy {
+  fn from_py(PyObject) -> Self raise PyError
+}
+pub impl FromPy for Unit
+pub impl FromPy for Bool
+pub impl FromPy for Int32
+pub impl FromPy for Int64
+pub impl FromPy for UInt32
+pub impl FromPy for UInt64
+pub impl FromPy for Float
+pub impl FromPy for Double
+pub impl FromPy for String
+pub impl[T : FromPy] FromPy for T?
+pub impl FromPy for Bytes
+pub impl[T : FromPy] FromPy for Array[T]
+pub impl[V : FromPy] FromPy for Map[String, V]
+pub impl[A : FromPy, B : FromPy] FromPy for (A, B)
+pub impl[A : FromPy, B : FromPy, C : FromPy] FromPy for (A, B, C)
+
+pub(open) trait IntoPy {
+  fn to_py(Self) -> PyObject raise PyError
+}
+pub impl IntoPy for Unit
+pub impl IntoPy for Bool
+pub impl IntoPy for Int32
+pub impl IntoPy for Int64
+pub impl IntoPy for UInt32
+pub impl IntoPy for UInt64
+pub impl IntoPy for Float
+pub impl IntoPy for Double
+pub impl IntoPy for String
+pub impl[T : IntoPy] IntoPy for T?
+pub impl IntoPy for Bytes
+pub impl[T : IntoPy] IntoPy for Array[T]
+pub impl[V : IntoPy] IntoPy for Map[String, V]
+pub impl[A : IntoPy, B : IntoPy] IntoPy for (A, B)
+pub impl[A : IntoPy, B : IntoPy, C : IntoPy] IntoPy for (A, B, C)
