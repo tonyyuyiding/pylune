@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pylune"
+version = "0.1.0"
+description = "MoonBit native CPython Stable ABI (abi3) extension builder and PEP 517 backend"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [{ name = "tonyyuyiding" }]
+keywords = ["moonbit", "cpython", "ffi", "abi3", "extension", "dlpack", "pep517"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: C",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Build Tools",
+    "Topic :: Software Development :: Compilers",
+]
+
+[project.scripts]
+pylune = "pylune_cli.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["pylune_cli*"]
+
+[tool.setuptools.package-data]
+pylune_cli = ["py.typed"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
