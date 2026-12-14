@@ -1,0 +1,17 @@
+pkgtype(kind: "library")
+
+options(
+  "native-stub": [
+    "pylune_runtime.c",
+    "pylune_values.c",
+    "pylune_descriptors.c",
+    "pylune_classes.c",
+    "pylune_dlpack.c",
+  ],
+  link: {
+    "native": {
+      "cc-flags": "-fPIC",
+      "stub-cc-flags": "-fPIC",
+    },
+  },
+)
