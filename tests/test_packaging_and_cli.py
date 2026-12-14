@@ -50,6 +50,7 @@ def test_wheel_record_sha256_and_sdist_contents(tmp_path: Path) -> None:
     sdist_path = build_sdist_artifact(cfg, tmp_path)
     with tarfile.open(sdist_path, "r:gz") as tf:
         members = set(tf.getnames())
+        assert "hello_math-0.1.0/PKG-INFO" in members
         assert "hello_math-0.1.0/pyproject.toml" in members
         assert "hello_math-0.1.0/math_ops.mbt" in members
         assert not any("/_build/" in m for m in members)

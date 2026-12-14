@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import io
 import os
 import platform
 import re
@@ -157,6 +158,13 @@ def build_editable_wheel_artifact(
     )
 
 
+def _add_bytes_to_tar(tf: tarfile.TarFile, arcname: str, data: bytes) -> None:
+    info = tarfile.TarInfo(name=arcname)
+    info.size = len(data)
+    info.mode = 0o644
+    tf.addfile(info, io.BytesIO(data))
+
+
 def build_sdist_artifact(cfg: ProjectConfig, sdist_directory: Path) -> Path:
     """Package MoonBit and Python project sources into a PEP 517 `.tar.gz` sdist."""
     sdist_directory.mkdir(parents=True, exist_ok=True)
@@ -167,6 +175,11 @@ def build_sdist_artifact(cfg: ProjectConfig, sdist_directory: Path) -> Path:
     excluded_roots = {"_build", "target", ".git", "dist", "build", ".venv", "__pycache__"}
 
     with tarfile.open(sdist_path, "w:gz") as tf:
+        _add_bytes_to_tar(
+            tf,
+            f"{base_dir}/PKG-INFO",
+            _build_metadata_text(cfg).encode("utf-8"),
+        )
         for path in sorted(cfg.project_dir.rglob("*")):
             rel_parts = path.relative_to(cfg.project_dir).parts
             if any(part in excluded_roots or part.endswith(".egg-info") for part in rel_parts):

@@ -7,7 +7,7 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
-from .wheel import _write_wheel_archive
+from .wheel import _add_bytes_to_tar, _write_wheel_archive
 
 
 def _load_self_meta(root: Path) -> tuple[str, str, str, str]:
@@ -126,11 +126,13 @@ def build_sdist(
 ) -> str:
     del config_settings
     root = Path.cwd().resolve()
-    name, version, _, _ = _load_self_meta(root)
+    name, version, summary, req_py = _load_self_meta(root)
+    metadata, _, _ = _metadata_and_wheel_texts(name, version, summary, req_py)
     base = f"{name}-{version}"
     sdist_path = Path(sdist_directory).resolve() / f"{base}.tar.gz"
     sdist_path.parent.mkdir(parents=True, exist_ok=True)
     with tarfile.open(sdist_path, "w:gz") as tf:
+        _add_bytes_to_tar(tf, f"{base}/PKG-INFO", metadata.encode("utf-8"))
         tf.add(root / "pyproject.toml", arcname=f"{base}/pyproject.toml")
         for path in sorted((root / "pylune_cli").rglob("*")):
             if "__pycache__" in path.parts or path.suffix == ".pyc":
