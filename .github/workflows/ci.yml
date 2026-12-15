@@ -44,19 +44,18 @@ jobs:
         run: python3 scripts/run-asan.py --repo-root . --pkg src/moon.pkg
 
   python-e2e:
-    name: Python E2E (${{ matrix.os }}, py${{ matrix.python-version }})
+    name: Python E2E (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        python-version: ["3.11", "3.13"]
+        os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.13"
 
       - name: Install MoonBit toolchain (Unix)
         if: runner.os != 'Windows'
