@@ -114,6 +114,19 @@ def disable_mimalloc(cc_path: str) -> tuple[Path, bytes] | None:
 
     original = moonbitrun.read_bytes()
     fd, dummy_c = tempfile.mkstemp(suffix=".c")
+    shim_src = (
+        "#include <stddef.h>\n"
+        "#include <stdlib.h>\n"
+        "void *mi_malloc(size_t n) { return malloc(n); }\n"
+        "void *mi_calloc(size_t n, size_t s) { return calloc(n, s); }\n"
+        "void *mi_zalloc(size_t n) { return calloc(1, n); }\n"
+        "void *mi_realloc(void *p, size_t n) { return realloc(p, n); }\n"
+        "void mi_free(void *p) { free(p); }\n"
+        "void mi_register_deferred_free("
+        "void (*f)(int, unsigned long long, void *), void *arg) { "
+        "(void)f; (void)arg; }\n"
+    )
+    os.write(fd, shim_src.encode("utf-8"))
     os.close(fd)
     try:
         if platform.system() == "Windows":

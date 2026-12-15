@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import platform
 import re
 import shutil
 import subprocess
@@ -39,15 +41,43 @@ def _find_moon_binary() -> str:
     raise BuildError("`moon` CLI not found on PATH or at ~/.moon/bin/moon")
 
 
-def _run_moon(args: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
+def _run_moon(
+    args: list[str],
+    cwd: Path,
+    env: dict[str, str] | None = None,
+) -> subprocess.CompletedProcess[str]:
     moon_bin = _find_moon_binary()
-    proc = subprocess.run([moon_bin, *args], cwd=cwd, capture_output=True, text=True)
+    proc = subprocess.run(
+        [moon_bin, *args],
+        cwd=cwd,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
     if proc.returncode != 0:
         raise BuildError(
             f"`moon {' '.join(args)}` failed in {cwd} (exit {proc.returncode}):\n"
             f"{proc.stdout}\n{proc.stderr}".strip()
         )
     return proc
+
+
+def _linux_fpic_env(staging_dir: Path) -> dict[str, str] | None:
+    """On Linux, wrap `cc`/`gcc`/`clang` on PATH so MoonBit's C runtime compiles with `-fPIC`."""
+    if platform.system() != "Linux":
+        return None
+    shim_dir = staging_dir / "cc_fpic_shim"
+    shim_dir.mkdir(parents=True, exist_ok=True)
+    for name in ("cc", "gcc", "clang"):
+        real = shutil.which(name)
+        if not real or Path(real).resolve().parent == shim_dir.resolve():
+            continue
+        wrapper = shim_dir / name
+        wrapper.write_text(f'#!/bin/sh\nexec "{real}" -fPIC "$@"\n', encoding="utf-8")
+        wrapper.chmod(0o755)
+    env = os.environ.copy()
+    env["PATH"] = f"{shim_dir}{os.pathsep}{env.get('PATH', '')}"
+    return env
 
 
 def refresh_and_parse_mbti(cfg: ProjectConfig) -> MbtiPackage:
@@ -121,11 +151,24 @@ def _compile_moonbit_archive(
 ) -> Path:
     ws_root = find_workspace_root(cfg.project_dir)
     mode_flag = "--release" if release else "--debug"
+    build_env = _linux_fpic_env(staging_dir)
+    target_dir_args = (
+        ["--target-dir", str(staging_dir / "moon_pic")] if build_env is not None else []
+    )
 
     if cfg.mode == "manual" and _has_direct_exec_export(cfg):
         proc = _run_moon(
-            ["build", "--target", "native", mode_flag, "--output-json", str(cfg.moon_pkg_dir)],
+            [
+                "build",
+                "--target",
+                "native",
+                mode_flag,
+                *target_dir_args,
+                "--output-json",
+                str(cfg.moon_pkg_dir),
+            ],
             cwd=ws_root,
+            env=build_env,
         )
         archive = _extract_archive_from_moon_json(proc.stdout, cfg.moon_module_name)
         copied = staging_dir / archive.name
@@ -144,11 +187,20 @@ def _compile_moonbit_archive(
         (bridge_dir / "moon.pkg").write_text(pkg_txt, encoding="utf-8")
         (bridge_dir / "bridge.mbt").write_text(mbt_txt, encoding="utf-8")
         proc = _run_moon(
-            ["build", "--target", "native", mode_flag, "--output-json", str(bridge_dir)],
+            [
+                "build",
+                "--target",
+                "native",
+                mode_flag,
+                *target_dir_args,
+                "--output-json",
+                str(bridge_dir),
+            ],
             cwd=ws_root,
+            env=build_env,
         )
         archive = _extract_archive_from_moon_json(proc.stdout, bridge_pkg_name)
-        copied = staging_dir / f"{cfg.module_name}.a"
+        copied = staging_dir / f"{cfg.module_name}{archive.suffix}"
         shutil.copy2(archive, copied)
         return copied
     finally:

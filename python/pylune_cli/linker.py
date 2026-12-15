@@ -98,7 +98,8 @@ def link_abi3_extension(
     elif system == "Windows":
         def_file = work_dir / "pylune_exports.def"
         def_file.write_text(f"EXPORTS\n  {c_init_symbol}\n", encoding="utf-8")
-        if Path(cc).name.lower().startswith("cl"):
+        cc_stem = Path(cc).stem.lower()
+        if cc_stem in ("cl", "clang-cl"):
             opt_msvc = "/O2" if release else "/Od"
             cmd = [
                 cc,
@@ -118,6 +119,11 @@ def link_abi3_extension(
                 f"/OUT:{output_binary_path}",
             ]
         else:
+            target_probe = subprocess.run(
+                [cc, "-dumpmachine"], capture_output=True, text=True, check=False
+            )
+            is_msvc_target = "msvc" in target_probe.stdout.lower()
+            def_arg = f"-Wl,/DEF:{def_file}" if is_msvc_target else str(def_file)
             cmd = [
                 cc,
                 "-std=c11",
@@ -125,9 +131,11 @@ def link_abi3_extension(
                 "-shared",
                 str(c_shim_path),
                 str(static_archive_path),
-                str(def_file),
+                def_arg,
                 "-lpsapi",
+                "-ladvapi32",
                 "-lws2_32",
+                "-luserenv",
                 "-lbcrypt",
                 "-o",
                 str(output_binary_path),
