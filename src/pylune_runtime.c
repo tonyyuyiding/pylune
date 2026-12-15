@@ -137,13 +137,20 @@ static int pylune_locate_python_host(void) {
     g_py_dlhandle = dlopen(env_lib, RTLD_NOW | RTLD_GLOBAL);
     if (g_py_dlhandle != NULL) return 0;
   }
-  /* Fallback for standalone `moon test --target native`: query python3 sysconfig */
+  /* Fallback for standalone `moon test --target native`: query python3 sysconfig
+   * across macOS Framework (`PYTHONFRAMEWORKPREFIX`), standard Unix (`LIBDIR`),
+   * multiarch (`LIBDIR/MULTIARCH`), and `LIBPL` layouts. */
   FILE *fp = popen(
-      "python3 -c \"import sysconfig, pathlib; "
-      "ld = sysconfig.get_config_var('LDLIBRARY') or ''; "
-      "d = pathlib.Path(sysconfig.get_config_var('LIBDIR') or ''); "
-      "p = d / ld; "
-      "print(p if ld and p.is_file() else '')\" 2>/dev/null",
+      "python3 -c \"import sys, sysconfig, pathlib; "
+      "g = sysconfig.get_config_var; "
+      "ld = g('LDLIBRARY') or ''; "
+      "inst = g('INSTSONAME') or ld; "
+      "ma = g('MULTIARCH') or ''; "
+      "dirs = [g('PYTHONFRAMEWORKPREFIX'), g('LIBDIR'), g('LIBPL'), "
+      "str(pathlib.Path(sys.base_prefix) / 'lib')]; "
+      "subs = ('', ma) if ma else ('',); "
+      "cands = [pathlib.Path(d) / s / n for d in dirs if d for s in subs for n in (ld, inst) if n]; "
+      "print(next((str(p) for p in cands if p.is_file()), ''))\" 2>/dev/null",
       "r");
   if (fp != NULL) {
     char path_buf[1024];

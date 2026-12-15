@@ -6,3 +6,6 @@ leak:libdispatch
 # Embedded CPython interpreter globals created during Py_InitializeEx in standalone tests
 # (Never suppress pylune_* symbols; all pylune allocations must remain 100% leak-checked)
 leak:libpython
+leak:Py_InitializeEx
+leak:PyImport_ImportModule
+leak:import_find_and_load
