@@ -24,7 +24,7 @@ def _scaffold_project(target_dir: Path, name: str | None, mode: str, user: str) 
 
     (root / "pyproject.toml").write_text(
         f"""[build-system]
-requires = ["pylune>=0.1.0"]
+requires = ["pylune>={__version__}"]
 build-backend = "pylune_cli.pep517"
 
 [project]
@@ -50,7 +50,7 @@ license = "MIT"
 preferred_target = "native"
 
 import {{
-  "tonyyuyiding/pylune@0.1.0",
+  "tonyyuyiding/pylune@{__version__}",
 }}
 """,
         encoding="utf-8",

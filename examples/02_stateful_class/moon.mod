@@ -7,5 +7,5 @@ license = "MIT"
 preferred_target = "native"
 
 import {
-  "tonyyuyiding/pylune@0.1.0",
+  "tonyyuyiding/pylune@0.1.1",
 }

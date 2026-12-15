@@ -1,5 +1,5 @@
 [build-system]
-requires = ["pylune>=0.1.0"]
+requires = ["pylune>=0.1.1"]
 build-backend = "pylune_cli.pep517"
 
 [project]

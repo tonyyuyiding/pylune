@@ -4,8 +4,7 @@ Works out-of-the-box with zero third-party dependencies (and seamlessly zero-cop
 with `numpy.from_dlpack` whenever NumPy is installed in the active environment).
 
 Local installation & run:
-    pip install ./python
-    pip install --no-build-isolation ./examples/03_numpy_dlpack
+    pip install ./examples/03_numpy_dlpack
     python examples/03_numpy_dlpack/demo.py
 """
 

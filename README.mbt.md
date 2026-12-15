@@ -68,7 +68,7 @@ Pair with a minimal `pyproject.toml`:
 
 ```toml
 [build-system]
-requires = ["pylune>=0.1.0"]
+requires = ["pylune>=0.1.1"]
 build-backend = "pylune_cli.pep517"
 
 [project]
@@ -149,26 +149,30 @@ moon test --target native -v
 python3 scripts/run-asan.py --repo-root . --pkg src/moon.pkg
 ```
 
-### 2. Install Local `pylune` Backend & Run Examples via `pip install`
+### 2. Install & Run Examples via `pip install`
 
-Before `pylune` is published to PyPI, install the local PEP 517 backend (`./python`) once into a virtual environment, then install any MoonBit example extension with `pip install --no-build-isolation`:
+Because `pylune` is published on PyPI, you can install the examples directly with `pip`:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 
-# Install the local pylune build backend in editable mode (zero external build deps)
-pip install --no-build-isolation -e ./python
-
-# Build and install MoonBit-written Python libraries locally via pip
-pip install --no-build-isolation ./examples/01_hello_math
-pip install --no-build-isolation ./examples/02_stateful_class
-pip install --no-build-isolation ./examples/03_numpy_dlpack
+# Build and install MoonBit-written Python libraries directly via pip
+pip install ./examples/01_hello_math
+pip install ./examples/02_stateful_class
+pip install ./examples/03_numpy_dlpack
 
 # Run each example's Python consumer script
 python examples/01_hello_math/demo.py
 python examples/02_stateful_class/demo.py
 python examples/03_numpy_dlpack/demo.py
+```
+
+If you are developing `pylune` itself and want to test unreleased changes in `./python`:
+
+```bash
+pip install --no-build-isolation -e ./python
+pip install --no-build-isolation ./examples/01_hello_math
 ```
 
 See [examples/README.md](examples/README.md) for details on each example and optional NumPy zero-copy verification.

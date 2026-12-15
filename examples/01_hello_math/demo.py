@@ -1,8 +1,7 @@
 """Showcase Python script importing the Track B `hello_math` MoonBit extension.
 
 Local installation & run:
-    pip install ./python
-    pip install --no-build-isolation ./examples/01_hello_math
+    pip install ./examples/01_hello_math
     python examples/01_hello_math/demo.py
 """
 

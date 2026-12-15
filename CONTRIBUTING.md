@@ -76,3 +76,22 @@ This repository uses [Conventional Commits](https://www.conventionalcommits.org/
 - `chore: ...` — tooling, CI, or maintenance tasks
 
 Keep commit messages concise and focused on one logical change per commit.
+
+## Pre-Release Checklist
+
+Before tagging `vX.Y.Z` and publishing to `mooncakes.io` or PyPI, verify every item below:
+
+1. **Version alignment**: Bump `version` in `moon.mod` and `python/pyproject.toml` (both `pylune_cli.__version__` and `pylune init` read it automatically), and update `examples/*/moon.mod` imports if needed.
+2. **MoonBit & ASan gate**:
+   - `moon fmt --check`
+   - `moon check --target native --deny-warn`
+   - `moon info --target native && git diff --exit-code src/pkg.generated.mbti`
+   - `moon test --target native -v`
+   - `python3 scripts/run-asan.py --repo-root . --pkg src/moon.pkg`
+3. **Python & packaging gate**:
+   - `ruff check --config python/pyproject.toml python examples tests`
+   - `ruff format --check python examples tests`
+   - `pytest tests -v`
+   - Build fresh `python/dist/` artifacts (`cd python && rm -rf dist && uv build`) and verify `PKG-INFO` exists in the `.tar.gz` sdist and `RECORD` hashes match in the `.whl`.
+4. **Green multi-OS CI**: Push to `main` and confirm all GitHub Actions jobs (`MoonBit Core & ASan` on Linux, `Python E2E` on Linux & Windows) pass **before** creating the release tag or publishing to `mooncakes.io` / PyPI.
+5. **Tag & publish**: Create annotated tag `git tag -a vX.Y.Z -m "Release vX.Y.Z"`, push `--tags`, then run `moon publish` and `uv publish dist/*`.

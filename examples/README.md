@@ -19,19 +19,22 @@ From the repository root:
 python3 -m venv .venv
 source .venv/bin/activate
 
-# 2. Install the local pylune PEP 517 build backend (only needed before PyPI release)
-pip install --no-build-isolation -e ./python
+# 2. Compile and install any example library directly via pip (fetches `pylune` from PyPI)
+pip install ./examples/01_hello_math
+pip install ./examples/02_stateful_class
+pip install ./examples/03_numpy_dlpack
 
-# 3. Compile and install any example library via pip
-pip install --no-build-isolation ./examples/01_hello_math
-pip install --no-build-isolation ./examples/02_stateful_class
-pip install --no-build-isolation ./examples/03_numpy_dlpack
-
-# 4. Run the Python consumer demos
+# 3. Run the Python consumer demos
 python examples/01_hello_math/demo.py
 python examples/02_stateful_class/demo.py
 python examples/03_numpy_dlpack/demo.py
 ```
+
+> **Hacking on local `./python` changes?** Install the local backend first and pass `--no-build-isolation`:
+> ```bash
+> pip install --no-build-isolation -e ./python
+> pip install --no-build-isolation ./examples/01_hello_math
+> ```
 
 ### Fast Incremental Iteration
 

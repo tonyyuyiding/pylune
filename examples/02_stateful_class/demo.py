@@ -1,8 +1,7 @@
 """Showcase Python script importing the Track A `stateful_class` MoonBit extension.
 
 Local installation & run:
-    pip install ./python
-    pip install --no-build-isolation ./examples/02_stateful_class
+    pip install ./examples/02_stateful_class
     python examples/02_stateful_class/demo.py
 """
 
