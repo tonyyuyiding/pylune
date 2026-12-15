@@ -75,6 +75,14 @@ def _linux_fpic_env(staging_dir: Path) -> dict[str, str] | None:
         wrapper = shim_dir / name
         wrapper.write_text(f'#!/bin/sh\nexec "{real}" -fPIC "$@"\n', encoding="utf-8")
         wrapper.chmod(0o755)
+    # `moon` resolves sibling binutils (`ar`, `ranlib`, `ld`) in the same directory as `cc`
+    for tool in ("ar", "ranlib", "ld", "nm", "strip", "objcopy"):
+        real_tool = shutil.which(tool)
+        if not real_tool or Path(real_tool).resolve().parent == shim_dir.resolve():
+            continue
+        tool_wrapper = shim_dir / tool
+        tool_wrapper.write_text(f'#!/bin/sh\nexec "{real_tool}" "$@"\n', encoding="utf-8")
+        tool_wrapper.chmod(0o755)
     env = os.environ.copy()
     env["PATH"] = f"{shim_dir}{os.pathsep}{env.get('PATH', '')}"
     return env

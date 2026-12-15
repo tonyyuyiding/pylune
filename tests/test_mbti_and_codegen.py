@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import ast
+import struct
 from pathlib import Path
 
 import pytest
 
 from pylune_cli.codegen import generate_c_pyinit_shim, generate_track_b_bridge
 from pylune_cli.config import load_project_config
-from pylune_cli.errors import CodegenError, ConfigError
+from pylune_cli.errors import BuildError, CodegenError, ConfigError
+from pylune_cli.linker import _read_pe_exported_symbols
 from pylune_cli.mbti_parser import parse_mbt_type, parse_mbti_file
 from pylune_cli.stubgen import generate_package_init_py, generate_pyi_stub
 
@@ -120,3 +122,38 @@ def test_config_mode_detection(example_rel: str, expected_mode: str) -> None:
 def test_config_errors_on_empty_directory(tmp_path: Path) -> None:
     with pytest.raises(ConfigError):
         load_project_config(tmp_path)
+
+
+def test_pe_export_table_parser_for_windows_pyd(tmp_path: Path) -> None:
+    # Build a minimal valid 64-bit PE32+ image with 1 section (.edata at RVA 0x1000, file 0x200)
+    buf = bytearray(0x300)
+    buf[0:2] = b"MZ"
+    struct.pack_into("<I", buf, 0x3C, 0x80)  # e_lfanew
+    buf[0x80:0x84] = b"PE\x00\x00"
+    opt_size = 240
+    struct.pack_into("<HHIIIHH", buf, 0x84, 0x8664, 1, 0, 0, 0, opt_size, 0x2022)
+    opt_off = 0x98
+    struct.pack_into("<H", buf, opt_off, 0x20B)  # PE32+
+    struct.pack_into(
+        "<II", buf, opt_off + 112, 0x1000, 0x80
+    )  # Export Directory RVA & size
+
+    sec_off = opt_off + opt_size
+    buf[sec_off : sec_off + 6] = b".edata"
+    struct.pack_into("<IIII", buf, sec_off + 8, 0x100, 0x1000, 0x100, 0x200)
+
+    # IMAGE_EXPORT_DIRECTORY at file offset 0x200 (RVA 0x1000): 1 named export
+    struct.pack_into("<I", buf, 0x200 + 24, 1)  # NumberOfNames = 1
+    struct.pack_into("<I", buf, 0x200 + 32, 0x1040)  # AddressOfNames RVA
+    struct.pack_into("<I", buf, 0x240, 0x1050)  # Name[0] RVA
+    sym = b"PyInit__hello_math\x00"
+    buf[0x250 : 0x250 + len(sym)] = sym
+
+    pyd = tmp_path / "_hello_math.pyd"
+    pyd.write_bytes(bytes(buf))
+    assert _read_pe_exported_symbols(pyd) == ["PyInit__hello_math"]
+
+    bad = tmp_path / "not_pe.pyd"
+    bad.write_bytes(b"NOT_A_PE_BINARY")
+    with pytest.raises(BuildError):
+        _read_pe_exported_symbols(bad)

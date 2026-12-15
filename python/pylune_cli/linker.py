@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import platform
 import shutil
+import struct
 import subprocess
 from pathlib import Path
 
@@ -153,9 +154,64 @@ def link_abi3_extension(
     return output_binary_path
 
 
+def _read_pe_exported_symbols(binary_path: Path) -> list[str]:
+    """Parse the PE32/PE32+ Export Directory Table of a Windows `.pyd` DLL."""
+    data = binary_path.read_bytes()
+    if len(data) < 0x40 or data[:2] != b"MZ":
+        raise BuildError(f"Invalid PE DOS header in {binary_path}")
+    (pe_off,) = struct.unpack_from("<I", data, 0x3C)
+    if pe_off + 24 > len(data) or data[pe_off : pe_off + 4] != b"PE\x00\x00":
+        raise BuildError(f"Invalid PE signature in {binary_path}")
+
+    _, num_sections, _, _, _, opt_hdr_size, _ = struct.unpack_from("<HHIIIHH", data, pe_off + 4)
+    opt_off = pe_off + 24
+    (magic,) = struct.unpack_from("<H", data, opt_off)
+    if magic == 0x20B:  # PE32+ (64-bit)
+        dd_off = opt_off + 112
+    elif magic == 0x10B:  # PE32 (32-bit)
+        dd_off = opt_off + 96
+    else:
+        raise BuildError(f"Unsupported PE optional header magic 0x{magic:x} in {binary_path}")
+
+    export_rva, export_size = struct.unpack_from("<II", data, dd_off)
+    if export_rva == 0 or export_size == 0:
+        return []
+
+    sec_table_off = opt_off + opt_hdr_size
+    sections: list[tuple[int, int, int]] = []
+    for idx in range(num_sections):
+        s_off = sec_table_off + idx * 40
+        vsize, rva, raw_size, raw_ptr = struct.unpack_from("<IIII", data, s_off + 8)
+        span = max(vsize, raw_size)
+        sections.append((rva, span, raw_ptr))
+
+    def rva_to_offset(target_rva: int) -> int:
+        for s_rva, s_span, s_ptr in sections:
+            if s_rva <= target_rva < s_rva + s_span:
+                return s_ptr + (target_rva - s_rva)
+        raise BuildError(f"Cannot map RVA 0x{target_rva:x} in {binary_path}")
+
+    exp_off = rva_to_offset(export_rva)
+    (num_names,) = struct.unpack_from("<I", data, exp_off + 24)
+    (names_rva,) = struct.unpack_from("<I", data, exp_off + 32)
+    names_off = rva_to_offset(names_rva)
+
+    exports: list[str] = []
+    for idx in range(num_names):
+        (name_rva,) = struct.unpack_from("<I", data, names_off + idx * 4)
+        n_off = rva_to_offset(name_rva)
+        end = data.find(b"\x00", n_off)
+        raw_name = data[n_off:] if end == -1 else data[n_off:end]
+        exports.append(raw_name.decode("ascii", errors="replace"))
+    return sorted(set(exports))
+
+
 def list_exported_symbols(binary_path: Path) -> list[str]:
     """Return defined global dynamic symbols exported by `binary_path`."""
     system = platform.system()
+    if system == "Windows":
+        return _read_pe_exported_symbols(binary_path)
+
     nm = shutil.which("nm")
     if nm is None:
         return [f"<nm-unavailable:{system}>"]
@@ -169,7 +225,7 @@ def list_exported_symbols(binary_path: Path) -> list[str]:
             text=True,
         )
     else:
-        return []
+        return [f"<nm-unavailable:{system}>"]
 
     if proc.returncode != 0:
         raise BuildError(f"`nm` failed on {binary_path}:\n{proc.stderr.strip()}")

@@ -31,7 +31,10 @@ class BuiltExamplesBundle:
 
 @pytest.fixture(scope="session")
 def built_examples() -> Iterator[BuiltExamplesBundle]:
-    with tempfile.TemporaryDirectory(prefix="pylune_pytest_") as tmp:
+    # On Windows, imported `.pyd` DLLs stay locked by the OS until process exit.
+    with tempfile.TemporaryDirectory(
+        prefix="pylune_pytest_", ignore_cleanup_errors=True
+    ) as tmp:
         dest = Path(tmp)
         artifacts: dict[str, BuiltExtension] = {}
         example_dirs = {
