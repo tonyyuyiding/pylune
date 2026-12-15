@@ -11,7 +11,7 @@ import pytest
 from pylune_cli.codegen import generate_c_pyinit_shim, generate_track_b_bridge
 from pylune_cli.config import load_project_config
 from pylune_cli.errors import BuildError, CodegenError, ConfigError
-from pylune_cli.linker import _read_pe_exported_symbols
+from pylune_cli.linker import _read_pe_exported_symbols, verify_exported_symbols
 from pylune_cli.mbti_parser import parse_mbt_type, parse_mbti_file
 from pylune_cli.stubgen import generate_package_init_py, generate_pyi_stub
 
@@ -152,6 +152,11 @@ def test_pe_export_table_parser_for_windows_pyd(tmp_path: Path) -> None:
     pyd = tmp_path / "_hello_math.pyd"
     pyd.write_bytes(bytes(buf))
     assert _read_pe_exported_symbols(pyd) == ["PyInit__hello_math"]
+    assert verify_exported_symbols(pyd, "PyInit__hello_math", system="Windows") == [
+        "PyInit__hello_math"
+    ]
+    with pytest.raises(BuildError):
+        verify_exported_symbols(pyd, "PyInit__other", system="Windows")
 
     bad = tmp_path / "not_pe.pyd"
     bad.write_bytes(b"NOT_A_PE_BINARY")

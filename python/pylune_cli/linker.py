@@ -245,10 +245,52 @@ def list_exported_symbols(binary_path: Path) -> list[str]:
     return sorted(set(symbols))
 
 
-def verify_exported_symbols(binary_path: Path, expected_symbol: str) -> list[str]:
-    """Assert that `expected_symbol` is the ONLY global symbol exported by `binary_path`."""
-    symbols = list_exported_symbols(binary_path)
-    if not symbols or (len(symbols) == 1 and symbols[0].startswith("<nm-unavailable:")):
+_WINDOWS_COFF_RUNTIME_EXPORTS = frozenset({"libc_free", "libc_malloc"})
+_WINDOWS_COFF_RUNTIME_PREFIXES = ("moonbit_", "pylune_")
+
+
+def _is_allowed_windows_coff_export(sym: str) -> bool:
+    return sym in _WINDOWS_COFF_RUNTIME_EXPORTS or sym.startswith(_WINDOWS_COFF_RUNTIME_PREFIXES)
+
+
+def verify_exported_symbols(
+    binary_path: Path,
+    expected_symbol: str,
+    *,
+    system: str | None = None,
+) -> list[str]:
+    """Verify dynamic exports on `binary_path` and return `[expected_symbol]`.
+
+    - On ELF (Linux) and Mach-O (macOS), enforces that `expected_symbol` is the
+      **sole** global dynamic symbol (`RTLD_GLOBAL` / flat-namespace safety).
+    - On PE/COFF (Windows), where the OS loader isolates per-DLL namespaces and
+      MSVC `link.exe` unconditionally honors `__declspec(dllexport)` `.drectve`
+      entries from MoonBit's `moonbit.h`, verifies `expected_symbol` is exported
+      and rejects any unexpected non-runtime or foreign `PyInit_*` symbol.
+    """
+    sys_name = system or platform.system()
+    symbols = (
+        _read_pe_exported_symbols(binary_path)
+        if sys_name == "Windows"
+        else list_exported_symbols(binary_path)
+    )
+    if len(symbols) == 1 and symbols[0].startswith("<nm-unavailable:"):
+        return symbols
+
+    if sys_name == "Windows":
+        if expected_symbol not in symbols:
+            raise BuildError(
+                f"Missing required entry point {expected_symbol!r} in {binary_path.name}: "
+                f"found {symbols!r}"
+            )
+        unexpected = [
+            s for s in symbols if s != expected_symbol and not _is_allowed_windows_coff_export(s)
+        ]
+        if unexpected:
+            raise BuildError(f"Unexpected PE export leak in {binary_path.name}: {unexpected!r}")
+        return [expected_symbol]
+
+    if not symbols:
         return symbols
     if symbols != [expected_symbol]:
         raise BuildError(
